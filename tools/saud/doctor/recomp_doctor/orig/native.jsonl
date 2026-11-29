@@ -1,0 +1,5 @@
+{"event":"checkpoint","name":"stage_load","state":{"stage":2,"ready":false}}
+{"event":"acquire","thread":"A","lock":"X"}
+{"event":"acquire","thread":"B","lock":"Y"}
+{"event":"wait","thread":"A","lock":"Y"}
+{"event":"wait","thread":"B","lock":"X"}

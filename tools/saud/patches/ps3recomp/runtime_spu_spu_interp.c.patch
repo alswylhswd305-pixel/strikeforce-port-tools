@@ -1,0 +1,51 @@
+--- a/runtime/spu/spu_interp.c
++++ b/runtime/spu/spu_interp.c
+@@ -338,6 +338,25 @@
+                 : (d.op==SPU_hgt||d.op==SPU_hgti)   ? ((int32_t)a > (int32_t)rhs)
+                 :                                     (a > rhs);      /* hlgt/hlgti */
+         if (hit) { extern void spu_trace_dump(uint32_t); spu_trace_dump(pc);
++                   /* SPU_CALLTRACE diagnostic (read-only): registers and the
++                    * LS block at r89 at the moment of a conditional halt. */
++                   if (getenv("SPU_CALLTRACE")) {
++                       uint32_t b89 = ctx->gpr[89]._u32[0] & SPU_LS_MASK;
++                       fprintf(stderr, "[SPU-HALT] img=%d pc=0x%05X r7=%08X r89=%08X r92=%08X r93=%08X %08X r100=%08X\n",
++                               ctx->image_id, pc, ctx->gpr[7]._u32[0], ctx->gpr[89]._u32[0],
++                               ctx->gpr[92]._u32[0], ctx->gpr[93]._u32[0], ctx->gpr[93]._u32[1],
++                               ctx->gpr[100]._u32[0]);
++                       for (uint32_t o = 0; o < 0x120; o += 32) {
++                           fprintf(stderr, "[SPU-HALT]  ls[0x%05X]:", (b89 + o) & SPU_LS_MASK);
++                           for (uint32_t k = 0; k < 32; k += 4) {
++                               uint32_t a0 = (b89 + o + k) & SPU_LS_MASK;
++                               fprintf(stderr, " %02X%02X%02X%02X", ctx->ls[a0], ctx->ls[(a0+1)&SPU_LS_MASK],
++                                       ctx->ls[(a0+2)&SPU_LS_MASK], ctx->ls[(a0+3)&SPU_LS_MASK]);
++                           }
++                           fprintf(stderr, "\n");
++                       }
++                       fflush(stderr);
++                   }
+                    ctx->pc = pc; ctx->stop_code = 0x1000; ctx->status = SPU_STATUS_STOPPED_BY_HALT; return 1; }
+         break; }
+     /* A word no table claims stops here, with the stopping pc at the word. So do
+@@ -479,8 +498,12 @@
+         if (ctx->pc == 0xA70u) {
+             uint32_t sc = ((uint32_t)ctx->ls[0x27C4]<<24)|((uint32_t)ctx->ls[0x27C5]<<16)
+                         | ((uint32_t)ctx->ls[0x27C6]<<8) | ctx->ls[0x27C7];
+-            if (ctx->image_id == 22 || (ctx->policy_mode && sc == 0xA70u)) {
++            if (ctx->image_id == 22 || (ctx->policy_mode && sc == 0xA70u) ||
++                /* [sf] standalone task run whole by SPU_INTERP_MISS (img 9000+) */
++                (ctx->image_id >= 9000 && ctx->image_id < 9032 && sc == 0xA70u)) {
+                 extern void spu_spurs_taskset_syscall(spu_context*);
++                { static int _sl=-1; static volatile long _sn=0; if(_sl<0){const char*e=getenv("SF_INTERP_PCLOG");_sl=e?atoi(e):0;}
++                  if (_sl && ctx->image_id==_sl && _sn++ < 200) { fprintf(stderr,"[sf-isc] img=%d syscall r3=%08X r4=%08X %08X lr=0x%05X\n",ctx->image_id,ctx->gpr[3]._u32[0],ctx->gpr[4]._u32[0],ctx->gpr[4]._u32[1],ctx->gpr[0]._u32[0]); fflush(stderr);} }
+                 int _save = ctx->image_id; ctx->image_id = 22;
+                 spu_spurs_taskset_syscall(ctx);
+                 ctx->image_id = _save;
+@@ -495,6 +518,8 @@
+         /* ponytail: pc-only match; a recursive call through the same site would stop early -- compare r1 too if one shows up. */
+         if (ctx->image_id >= 0 && ((stop_lsa && ctx->pc == stop_lsa) || spu_lifted_lookup(ctx, ctx->pc))) { g_spu_interp_steps = steps; g_spu_interp_last_pc = ctx->pc; return ctx->pc; }  /* rejoin fast path */
+         g_spu_interp_last_pc = ctx->pc;
++        { static int _pl=-1; if(_pl<0){const char*e=getenv("SF_INTERP_PCLOG");_pl=e?atoi(e):0;}
++          if (_pl && ctx->image_id==_pl) { static volatile long long _pn=0; long long _k=++_pn; if ((_k & 0xFFFFFF)==0 && _k < (1LL<<31)) { fprintf(stderr,"[sf-ipc] img=%d steps=%lld pc=0x%05X lr=0x%05X r3=%08X\n",ctx->image_id,_k,ctx->pc,ctx->gpr[0]._u32[0],ctx->gpr[3]._u32[0]); fflush(stderr);} } }
+         if (_g1>0) {
+             int inr = (ctx->pc >= 0x26E80u && ctx->pc < 0x26F14u);
+             if (inr) { _g1in = 1; }

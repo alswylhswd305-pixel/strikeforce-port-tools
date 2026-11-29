@@ -1,0 +1,13 @@
+--- a/libs/spurs/spurs_pm.c
++++ b/libs/spurs/spurs_pm.c
+@@ -90,6 +90,10 @@
+         LS_BE64(0x1C0, (uint64_t)spurs_lo);
+         LS_BE32(0x1C8, spuNum);
+         LS_BE32(0x1CC, dmaTagId);
++        /* [sf] wklCurrentUniqueId / wklCurrentId = this taskset`s workload id (taskset+0x74),
++         * as the kernel sets them. The task library records it as waitingTaskWklId when
++         * it waits on an IWL event flag, and the setter signals through it. */
++        { uint32_t wid_ = vm_read32(taskset_ea + 0x74); LS_BE32(0x1D8, wid_); LS_BE32(0x1DC, wid_); }
+         /* The task library's fast-path check FSMs on the halfword at 0x1E8
+          * (ceqh of rotqbyi(LS[0x1E0],6), select-mask bit -> word0); stamp the
+          * neighboring slots too -- they are all inside the moduleId/pad area

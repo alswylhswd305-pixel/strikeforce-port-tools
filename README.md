@@ -41,6 +41,7 @@ An earlier writeup covered the first title-screen boot only; that text is kept i
 | `port/` | Our clean-room HLE includes (video out, LFQueue, l10n, knobs, movies, audio) |
 | `patches/` | Our diffs / apply scripts against ps3recomp (boot, movies, audio, branch-bits, SPURS). Not a copy of upstream C files |
 | `scripts/` | Windows setup / copy-disc / lift / build / run (parameterised; local paths stay in a git-ignored env file) |
+| `tools/saud/` | **SAUD toolkit, one entry point** (`python tools/saud/saud.py list`): doctor/bisect, audio+RSX recovery, RenderDoc/RSX, perf profiler, shader, coverage, recorder/replay, Developer Mode, pipeline + SAUD Universal Recomp engine, ps3recomp patches (MIT) |
 | `tools/nid-autolink/` | Classify and probe imported NIDs |
 | `tools/atrac-validator/` | Read-only ATRAC3plus header / frame / log checks |
 | `tools/replay/` | Pad replay sequences |

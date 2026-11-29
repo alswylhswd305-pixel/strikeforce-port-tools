@@ -1,0 +1,5 @@
+{"frame":"village-1","event":"clear","depth_only":true}
+{"frame":"village-1","event":"draw","pass":"shadow","draw":"character-0","has_depth":true,"depth_offset":0,"has_color":false,"depth_test":true,"depth_write":true,"blend":false,"cull":true,"color_mask":"none","depth_func":"less","role":"depth_required","shader_semantic":"shadow_depth"}
+{"frame":"village-1","event":"draw","pass":"scene","draw":"ground-0","has_depth":true,"depth_test":true}
+{"frame":"village-1","event":"present"}
+{"frame":"village-1","event":"end"}

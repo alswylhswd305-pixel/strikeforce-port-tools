@@ -1,0 +1,5 @@
+{"clip": "synthetic_voice_01#1", "stage": "request", "status": "ok"}
+{"clip": "synthetic_voice_01#1", "stage": "open", "status": "ok"}
+{"clip": "synthetic_voice_01#1", "stage": "decode", "status": "ok"}
+{"clip": "synthetic_voice_01#1", "stage": "submit", "status": "ok"}
+{"clip": "synthetic_voice_01#1", "stage": "mix", "status": "silent"}

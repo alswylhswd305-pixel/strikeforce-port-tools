@@ -1,0 +1,83 @@
+--- a/libs/video/rsx_commands.c
++++ b/libs/video/rsx_commands.c
+@@ -90,7 +90,7 @@
+ 
+     /* Default cull */
+     state->cull_face = 1; /* BACK */
+-    state->front_face = 0; /* CW */
++    state->front_face = 0x0901; /* CCW, RSX reset value (libgcm init/reset); titles that never write SET_FRONT_FACE rely on it */
+ 
+     /* Colour target A, as libgcm sets up. With 0 (NONE) a title that never
+      * writes the register would look like it draws depth only. */
+@@ -449,8 +449,21 @@
+     return 0;
+ }
+ 
++/* Crash breadcrumb (T-13): the last 512 RSX methods, read by the crash handler. */
++unsigned g_sf_rsx_ring_m[512], g_sf_rsx_ring_d[512];
++volatile unsigned g_sf_rsx_ring_pos = 0;
+ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+ {
++    { unsigned _p = g_sf_rsx_ring_pos++ & 511u; g_sf_rsx_ring_m[_p] = method; g_sf_rsx_ring_d[_p] = data; }
++    /* SF_METHLOG=1 (diagnostic): value changes of registers the legacy path
++     * ignores today -- vertex base offset/index (0x1738/0x173C), ZMIN_MAX_CONTROL
++     * (0x1D78) and fog mode/params (0x08CC/0x08D0/0x08D4). */
++    { static int en = -1; if (en < 0) en = getenv("SF_METHLOG") ? 1 : 0;
++      if (en && (method == 0x1738 || method == 0x173C || method == 0x1D78 || method == 0x08CC || method == 0x08D0 || method == 0x08D4)) {
++          static u32 last[6] = {0xDEADBEEF,0xDEADBEEF,0xDEADBEEF,0xDEADBEEF,0xDEADBEEF,0xDEADBEEF}; static int n = 0;
++          int k = method == 0x1738 ? 0 : method == 0x173C ? 1 : method == 0x1D78 ? 2 : method == 0x08CC ? 3 : method == 0x08D0 ? 4 : 5;
++          if (last[k] != data && n < 400) { n++; last[k] = data;
++              fprintf(stderr, "[METHLOG] m=0x%04X d=0x%08X (%g)%c", method, data, *(float*)&data, 10); } } }
+     /* RSX_TRACE=<N>: trace the first N methods (bare "1" keeps the old 250).
+      * The fixed 250 was spent entirely on boot-time setup, so the methods around
+      * the first real draw -- exactly the ones worth seeing -- were never traced. */
+@@ -633,6 +646,12 @@
+     }
+ 
+     /* Color mask */
++    if (method == 0x0370u) {   /* NV4097_SET_COLOR_MASK_MRT */
++        state->color_mask_mrt = data;
++        state->color_mask_mrt_set = 1;
++        state->color_mask_dirty = 1;
++        return 0;
++    }
+     if (method == NV4097_SET_COLOR_MASK) {
+         state->color_mask = data;
+         state->color_mask_dirty = 1;
+@@ -675,8 +694,18 @@
+               if (!_first) fprintf(stderr, "[RSX] CLEAR_SURFACE new mask=0x%X color=0x%08X\n",
+                                    data, state->color_clear_value); } }
+         if (s_backend && s_backend->clear) {
+-            float depth = (float)(state->zstencil_clear_value >> 8) / (float)0xFFFFFF;
+-            u8 stencil = state->zstencil_clear_value & 0xFF;
++            /* Z16 surfaces (SET_SURFACE_FORMAT zeta field 1) clear from the low 16 bits;
++             * Z24S8 (2) from the high 24 with stencil in the low 8. */
++            const u32 zf = (state->surface_format >> 5) & 7u;
++            float depth = (zf == 1u)
++                ? (float)(state->zstencil_clear_value & 0xFFFFu) / (float)0xFFFF
++                : (float)(state->zstencil_clear_value >> 8) / (float)0xFFFFFF;
++            u8 stencil = (zf == 1u) ? 0 : (u8)(state->zstencil_clear_value & 0xFF);
++            { static u32 _zs[16]; static int _zn = 0; int _zk = 0; const u32 _zv = state->zstencil_clear_value ^ (zf << 29) ^ state->surface_zeta_offset;
++              while (_zk < _zn && _zs[_zk] != _zv) _zk++;
++              if ((data & 3u) && _zk == _zn && _zn < 16 && (_zs[_zn++] = _zv, 1))
++                fprintf(stderr, "[RSX] depth clear: zfmt=%u raw=0x%08X -> z=%f s=%u (surface fmt 0x%X zeta 0x%X)\n",
++                        zf, state->zstencil_clear_value, depth, stencil, state->surface_format, state->surface_zeta_offset); }
+             s_backend->clear(s_backend->userdata, data,
+                            state->color_clear_value, depth, stencil);
+         }
+@@ -955,6 +984,15 @@
+         state->index_array_dma = data;
+         return 0;
+     }
++    /* Primitive restart: SET_RESTART_INDEX_ENABLE (0x1DAC) / SET_RESTART_INDEX
++     * (0x1DB0). Indexed strips and fans end their run at the sentinel. */
++    if (method == 0x1DAC || method == 0x1DB0) {
++        u32* f = (method == 0x1DAC) ? &state->restart_index_enable : &state->restart_index;
++        if (*f != data) { static int _rl = 0; if (PS3_LOG_FIRST(_rl, 16))
++            fprintf(stderr, "[RSX] restart %s = 0x%X%c", method == 0x1DAC ? "enable" : "index", data, 10); }
++        *f = data;
++        return 0;
++    }
+     if (method == NV4097_DRAW_INDEX_ARRAY) {
+         /* [23:0] first index, [31:24] count-1 (same packing as DRAW_ARRAYS). */
+         u32 first = data & 0xFFFFFF;

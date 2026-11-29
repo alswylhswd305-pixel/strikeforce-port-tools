@@ -1,0 +1,19 @@
+--- a/runtime/spu/spu_lifted_job.h
++++ b/runtime/spu/spu_lifted_job.h
+@@ -291,6 +291,16 @@
+             ctx.gpr[4]._u32[3] = spurs_lo;     /* spurs lo = CellSpurs EA */
+         }
+     }
++    {   /* [sf] SF_R3LOG=1: one line per lifted task entry -- which r3 path and the 4 words */
++        const char* _r3l = getenv("SF_R3LOG");
++        if (_r3l && spurs_task_abi) {
++            const char* _path = r3_override ? "override" : (image_id == 22 ? "cri22" : (taskset_ctx ? "taskset_ctx" : "fallback"));
++            fprintf(stderr, "[sf-r3] image=%d path=%s args_ea=0x%08X r3=%08X %08X %08X %08X LS2780=%08X %08X %08X %08X\n",
++                    image_id, _path, args_ea, ctx.gpr[3]._u32[0], ctx.gpr[3]._u32[1], ctx.gpr[3]._u32[2], ctx.gpr[3]._u32[3],
++                    _LB(0x2780), _LB(0x2784), _LB(0x2788), _LB(0x278C));
++            fflush(stderr);
++        }
++    }
+     #undef _LB
+     if (taskset_ctx && getenv("SPURS_TASKSET_TRACE")) {
+         fprintf(stderr, "[taskset] run image=%d r3=%08X %08X %08X %08X "

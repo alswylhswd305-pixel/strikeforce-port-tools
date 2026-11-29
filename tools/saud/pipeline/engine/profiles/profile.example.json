@@ -1,0 +1,22 @@
+{
+  "title": "<GAME TITLE>",
+  "title_id": "<TITLE_ID>",
+  "arch": ["PPU", "SPU", "RSX", "HLE"],
+  "toolchain": ["ps3recomp-spu_lifter", "ps3recomp-d3d12-backend", "ps3recomp-cellPad"],
+  "runtime": "ps3recomp v0.20.0 + local patches",
+  "root": "<WORKDIR>",
+  "ps3recomp_tools": "<WORKDIR>/ps3recomp/tools",
+  "spu_elf_dir": "<WORKDIR>/port/spu",
+  "clang_cl": "<LLVM_DIR>/bin/clang-cl.exe",
+  "spu_cflags": ["/DWIN32", "/D_WINDOWS", "/O2", "/Ob2", "/DNDEBUG", "/std:c17", "-fno-strict-aliasing", "-fwrapv", "-msse4.1", "-O2", "-DSPU_USE_DISPATCH_MT"],
+  "spu_includes": [
+    "<WORKDIR>/ps3recomp/runtime/spu",
+    "<WORKDIR>/ps3recomp/include",
+    "<WORKDIR>/ps3recomp/runtime/ppu",
+    "<WORKDIR>/ps3recomp/runtime/memory",
+    "<WORKDIR>/ps3recomp/runtime/syscalls",
+    "<WORKDIR>/ps3recomp/runtime/platform",
+    "<WORKDIR>/port/recompiled",
+    "<WORKDIR>/port"
+  ]
+}

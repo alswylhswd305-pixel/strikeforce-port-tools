@@ -1,0 +1,5 @@
+@echo off
+rem SAUD Gameplay Recorder: one button on the left edge of the screen.
+rem Red = click to start (launches the golden build if the game is not running), green = recording (click to stop and save),
+rem yellow = saved and analysed (sfauto\recordings\<time>\report.md). Click yellow to get red again.
+start "" pythonw.exe -I -B "%~dp0sfauto\tools\saud_recorder.pyw"

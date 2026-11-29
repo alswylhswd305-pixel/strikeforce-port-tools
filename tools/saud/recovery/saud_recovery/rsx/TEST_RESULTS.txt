@@ -1,0 +1,19 @@
+test_bad_input (test_rsx.Tests.test_bad_input) ... ok
+test_clean (test_rsx.Tests.test_clean) ... ok
+test_depth_clear (test_rsx.Tests.test_depth_clear) ... ok
+test_depth_zero (test_rsx.Tests.test_depth_zero) ... ok
+test_depth_zero_valid (test_rsx.Tests.test_depth_zero_valid) ... ok
+test_diff (test_rsx.Tests.test_diff) ... ok
+test_drop (test_rsx.Tests.test_drop) ... ok
+test_duplicate (test_rsx.Tests.test_duplicate) ... ok
+test_flush (test_rsx.Tests.test_flush) ... ok
+test_images (test_rsx.Tests.test_images) ... ok
+test_incomplete (test_rsx.Tests.test_incomplete) ... ok
+test_match (test_rsx.Tests.test_match) ... ok
+test_missing (test_rsx.Tests.test_missing) ... ok
+test_roi (test_rsx.Tests.test_roi) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.019s
+
+OK

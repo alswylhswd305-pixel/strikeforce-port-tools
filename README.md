@@ -1,3 +1,5 @@
+> **Latest tools:** this repo holds older Strikeforce-era versions. The newest, maintained tools are in [saud-tools](https://github.com/alswylhswd305-pixel/saud-tools).
+
 # strikeforce-port-tools
 
 [![Tests](https://github.com/alswylhswd305-pixel/strikeforce-port-tools/actions/workflows/tests.yml/badge.svg)](https://github.com/alswylhswd305-pixel/strikeforce-port-tools/actions/workflows/tests.yml)

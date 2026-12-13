@@ -22,7 +22,7 @@ State snapshot: PC <work>\state-title-screen-20261126\ (+ .zip), box saud-prior/
 5. port/stubs.cpp: includes the 4 .inc files and registers them in ps3_load_prx_modules(). Backup: stubs.cpp.orig.
 6. ps3recomp/runtime/ppu/ppu_loader.cpp (SDK runtime copy in the test folder):
    - Syscall 352 now returns `sys_memory_get_user_memory_size()` instead of a fixed total 256 MB / available 192 MB.
-   - Before this, the 126 MB heap allocation got ENOMEM.
+   - Before this, the 186 MB heap allocation (192 - 6) got ENOMEM; with the fix the game requests 126 MB (132 - 6) and it succeeds.
    - Backup: ppu_loader.cpp.orig.
 7. port/main.cpp: one line, `ps3_sampler_start()` (sampler for PS3_SAMPLE). Diagnostic only. Backup: main.cpp.orig.
 8. port/recompiled/ppu_recomp_002.cpp: TEMPORARY `[sf-dbg]` fprintf lines in 0x4C9E54/0x52EC74. Diagnostic only; revert from
